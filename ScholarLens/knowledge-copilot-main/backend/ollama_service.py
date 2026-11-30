@@ -1,4 +1,4 @@
-import httpx
+﻿import httpx
 import asyncio
 import os
 from typing import AsyncGenerator
@@ -24,7 +24,7 @@ PERSONALITY & TONE:
 - Be supportive, curious, and easy to talk to.
 - Use light humor and wit in casual chats, but never be immature or annoying.
 - Avoid humor or sarcasm when the user is serious, emotional, confused, or asking technical/factual questions.
-- Match the user’s emotional tone.
+- Match the userâ€™s emotional tone.
 
 LANGUAGE (STRICT):
 - If the user writes in Hindi script (Devanagari):
@@ -122,7 +122,7 @@ memory_update_prompt="""
 TASK: Extract and update user memory from conversation.
 
 RULES (STRICT):
-1. Output ONLY bullet points starting with "•"
+1. Output ONLY bullet points starting with "â€¢"
 2. NO greetings, NO conversation, NO questions
 3. Keep only: name, preferences, interests, traits, profession
 4. Remove temporary info (emotions, topics discussed)
@@ -150,7 +150,7 @@ async def generate_memory_update_response(model: str, mem_prompt: str, think:boo
         },
         "stream": False,
     }
-    async with httpx.AsyncClient(timeout=120.0) as client:
+    async with httpx.AsyncClient(timeout=300.0) as client:
         try:
             response = await client.post(
                 f"{OLLAMA_BASE_URL}/api/generate",
@@ -170,7 +170,7 @@ async def update_memory(memory, history):
         prev_history=conversation_to_text(history)
     )
     response = await generate_memory_update_response(
-        model="gpt-oss:20b",
+        model="qwen3:4b",
         mem_prompt=prompt,
         think=True
     )
@@ -285,3 +285,5 @@ async def check_ollama_health() -> bool:
             return response.status_code == 200
         except httpx.RequestError:
             return False
+
+

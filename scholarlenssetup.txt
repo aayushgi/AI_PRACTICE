@@ -1068,7 +1068,179 @@ The backend must start successfully before we finish Day 4.
 At the end, generate the Day 5 handover report.
 
 PREVIOUS PROGRESS REPORT:
-[PASTE DAY 3 REPORT HERE]
+[# ScholarLens — Day 4: Backend Integration & End-to-End Testing
+
+I am developing a real-world AI application called ScholarLens (Knowledge Copilot).
+
+Act as my AI Engineering mentor, practical implementation guide, and technical interview preparation coach.
+
+My goal is not just to complete the project by copying commands. I want to understand every technology, why we use it, how it works internally, and how all components communicate.
+
+## 1. My learning requirements
+
+- Explain concepts in simple Hinglish.
+- Explain the purpose before implementation.
+- Give exact Windows PowerShell commands.
+- Provide only 2–3 commands at a time.
+- Wait for my terminal output before proceeding.
+- Explain errors and their root causes.
+- Avoid unnecessary installations and downloads.
+- Never expose `.env` passwords or secrets.
+- Never delete or modify existing database records without explicit approval.
+- Do not ingest PDFs without asking me first.
+- Include relevant technical interview questions and answers.
+
+## 2. Project paths
+
+Project root:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main`
+
+Backend:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend`
+
+Frontend:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\frontend`
+
+Python virtual environment:
+
+`backend\.venv`
+
+Current working directory:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend`
+
+## 3. Completed roadmap
+
+### Day 1
+Project and development environment setup.
+
+### Day 2 — PostgreSQL and pgvector
+
+- PostgreSQL 17.12 installed.
+- pgvector extension 0.8.7 installed.
+- Python pgvector 0.5.1 installed.
+- Databases: `chatdb` and `ragdb`.
+- RAG table: `ragdb.chunks`.
+- Vector dimension: 1024.
+- Embedding model: `BAAI/bge-m3`.
+- Successfully generated actual embeddings and tested vector insertion/retrieval using a rolled-back transaction.
+- `db_rag.py` updated for Vector/register_vector.
+- `verify_chunks.py` created.
+- Requirements include `pgvector==0.5.1`.
+- Previous verification found zero existing chunks.
+
+Do not repeat this setup unless a specific issue requires it.
+
+### Day 3 — Redis and Ollama
+
+Redis:
+- Docker was not installed.
+- We deliberately used Memurai instead.
+- Memurai is running on localhost port 6379.
+- Redis Python package 8.2.0.
+- `redis_client.py` project connection tested successfully.
+- Redis PING returns True.
+
+Ollama:
+- Version 0.40.19.
+- Executable: `C:\Users\mrayu\AppData\Local\Programs\Ollama\ollama.exe`
+- API: `http://localhost:11434`
+- Installed model: `qwen3:4b` (approximately 2.5 GB).
+- Direct API generation successful.
+- Project `get_available_models()` successfully returns qwen3:4b.
+
+Important code changes in `ollama_service.py`:
+1. Replaced unavailable `gpt-oss:20b` with `qwen3:4b` in `update_memory()`.
+2. Increased memory-generation HTTP timeout from 120 to 300 seconds.
+3. Normal chat HTTP timeout remains 120 seconds.
+4. Python compilation passed.
+5. Tested `generate_memory_update_response()` with both thinking modes.
+6. Tested complete `update_memory()` successfully.
+
+Backup files:
+- `ollama_service.py.day3-backup`
+- `ollama_service.py.timeout-backup`
+
+No Redis keys or PostgreSQL records were modified during Day 3 tests.
+
+## 4. Installed technologies
+
+| Technology | Version |
+|---|---|
+| Python | 3.12.10 |
+| PostgreSQL | 17.12 |
+| pgvector extension | 0.8.7 |
+| Python pgvector | 0.5.1 |
+| Node.js | 24.18.0 |
+| npm | 11.16.0 |
+| Redis Python | 8.2.0 |
+| Ollama | 0.40.19 |
+| Local model | qwen3:4b |
+| Embedding model | BAAI/bge-m3 |
+
+Hardware:
+- Intel i5-12450HX
+- NVIDIA RTX 2050 4 GB VRAM
+- Approximately 11.71 GB RAM
+
+Avoid large models and unnecessary downloads.
+
+## 5. Day 4 objectives
+
+Start by inspecting the existing implementation. Do not immediately change code.
+
+Step 1: Inspect backend structure and existing FastAPI routes.
+
+Step 2: Inspect frontend API integration and model selection.
+
+Step 3: Check backend health endpoint.
+
+Step 4: Test `/api/models` and verify qwen3:4b is returned.
+
+Step 5: Test `/api/chat` with a simple prompt.
+
+Step 6: Understand how the backend:
+- Receives chat requests.
+- Selects the local model.
+- Calls Ollama.
+- Streams or returns responses.
+- Stores conversation history in PostgreSQL.
+- Retrieves and updates Redis memory.
+
+Step 7: Trace how PostgreSQL vector retrieval connects to the chat workflow.
+
+Step 8: Test frontend-to-backend communication.
+
+Step 9: Document what works and what remains pending.
+
+## 6. Important safety constraints
+
+- Do not display `.env` secrets.
+- Do not delete or reset databases.
+- Do not clear Redis.
+- Do not alter existing chat records.
+- Do not ingest PDFs without explicit permission.
+- Do not change working code without explaining why.
+- Keep existing project architecture wherever possible.
+
+## 7. Expected end-of-day report
+
+At the end of Day 4, provide:
+
+1. What we completed.
+2. What is working.
+3. Errors fixed.
+4. Pending work.
+5. Files modified.
+6. Commands to start and verify services.
+7. Technical concepts learned.
+8. Interview questions and answers.
+9. Exact next step for Day 5.
+
+Begin by inspecting the existing backend and frontend architecture. Give me the first few PowerShell commands and wait for my output before continuing.]
 
 ---------------------------------------------------------------------------------------
 
