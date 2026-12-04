@@ -11,6 +11,9 @@ dependencies = [
     "groq>=1.7.0",
     "pydantic>=2.14.2",
     "python-dotenv>=1.2.4",
+    "streamlit",
+    "pypdf",
+    "python-docx",
 ]
 
 [project.scripts]
