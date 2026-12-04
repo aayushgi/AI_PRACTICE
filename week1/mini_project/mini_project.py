@@ -3,16 +3,22 @@ import os
 from pathlib import Path
 import time
 import json
+import streamlit as st
 from dotenv import load_dotenv
 from groq import Groq
 from pydantic import BaseModel, Field
-
 load_dotenv()
 
-my_api_key=os.getenv("GROQ_API_KEY")
+my_api_key = os.getenv("GROQ_API_KEY")
 
 if not my_api_key:
-    raise ValueError("API key is required")
+    try:
+        my_api_key = st.secrets["GROQ_API_KEY"]
+    except (KeyError, FileNotFoundError):
+        my_api_key = None
+
+if not my_api_key:
+    raise ValueError("GROQ_API_KEY is missing. Please configure it in Streamlit Secrets.")
 
 client=Groq(api_key=my_api_key)
 
