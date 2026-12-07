@@ -1280,7 +1280,517 @@ Completion criteria: A question about an indexed paper should retrieve relevant 
 At the end, provide the Day 6 handover report.
 
 PREVIOUS PROGRESS REPORT:
-[PASTE DAY 4 REPORT HERE]
+[PASTE DAY 4 REPORT HERE
+
+
+# ScholarLens / Knowledge Copilot
+## Day 4 — Progress & Technical Handover Report
+
+**Date:** 7 December 2026  
+**Phase:** Backend Setup, Configuration & Verification  
+**Status:** COMPLETED
+
+---
+
+## 1. What We Completed
+
+Successfully completed the Day 4 backend setup and verification.
+
+Completed tasks:
+
+1. Verified Python virtual environment.
+2. Verified installed dependencies.
+3. Checked Python imports.
+4. Verified `.env` configuration.
+5. Tested PostgreSQL connectivity for both databases.
+6. Tested Redis connectivity.
+7. Tested Ollama connectivity.
+8. Loaded the BGE-M3 embedding model.
+9. Successfully imported the FastAPI application.
+10. Started the Uvicorn backend server.
+11. Tested the health endpoint.
+12. Tested the available models endpoint.
+13. Opened and verified Swagger API documentation.
+
+## 2. What Is Working
+
+| Component | Current status |
+|---|---|
+| Python | 3.12.10 |
+| Virtual environment | Working |
+| FastAPI | Working |
+| Uvicorn | Working |
+| PostgreSQL 17.12 | Connected |
+| Chat database (`chatdb`) | Connected |
+| RAG database (`ragdb`) | Connected |
+| pgvector | Installed |
+| Redis / Memurai | Connected |
+| Ollama | Connected |
+| Ollama model | `qwen3:4b` |
+| BGE-M3 | Successfully loaded |
+| Health API | Working |
+| Models API | Working |
+| Swagger UI | Working |
+
+### Verified API endpoints
+
+**Health check:**
+`http://127.0.0.1:8000/api/health`
+
+Output:
+- status: healthy
+- ollama_connected: True
+
+**Available models:**
+`http://127.0.0.1:8000/api/models`
+
+Detected model:
+`qwen3:4b`
+
+**Swagger documentation:**
+`http://127.0.0.1:8000/docs`
+
+Swagger UI successfully displayed all registered API routes.
+
+## 3. Errors We Fixed
+
+### Error 1: python-dotenv AssertionError
+
+While executing Python scripts through PowerShell using:
+
+`python.exe -`
+
+The following error occurred:
+
+`AssertionError` inside `find_dotenv()`.
+
+**Reason:** `load_dotenv()` could not reliably locate the `.env` file when Python was reading code from standard input.
+
+**Solution:**
+
+Instead of:
+
+`load_dotenv()`
+
+We used:
+
+`load_dotenv(dotenv_path=Path.cwd() / ".env")`
+
+After this change, both PostgreSQL connection tests and the Redis test passed.
+
+Important: This was a test-script correction, not a permanent project-file change.
+
+### Error 2: Database and Redis verification
+
+No actual database or Redis connection error remained.
+
+Both PostgreSQL databases returned `CONNECTED: 1`.
+
+Redis returned `PING: True`.
+
+### Error 3: FastAPI startup
+
+No blocking startup error occurred.
+
+BGE-M3 loaded successfully, and Uvicorn reported:
+
+`Application startup complete.`
+
+No unnecessary package reinstallations were performed during Day 4.
+
+## 4. What Is Still Pending
+
+The backend infrastructure is working, but the complete application workflow has not yet been verified.
+
+Pending tasks:
+
+1. React frontend and FastAPI integration.
+2. Verify frontend API base URL.
+3. Test frontend-to-backend communication.
+4. Test chat API (`POST /api/chat`).
+5. Verify SSE streaming responses.
+6. Verify chat session creation.
+7. Verify message history retrieval.
+8. Verify chat rename functionality.
+9. Verify stop-generation functionality.
+10. Test RAG retrieval with existing documents.
+11. Verify complete end-to-end application workflow.
+
+**Important:** Do not assume that chat, streaming, or RAG functionality is fully working just because the backend starts successfully.
+
+Avoid sending test chat requests that may write messages to PostgreSQL or update Redis until we intentionally approve that test.
+
+## 5. Important Installation Paths and Configurations
+
+### Project locations
+
+Project root:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main`
+
+Backend:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend`
+
+Frontend:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\frontend`
+
+Python virtual environment:
+
+`backend\.venv`
+
+### Important backend files
+
+- `main.py` — FastAPI application and API routes.
+- `db.py` — Chat PostgreSQL operations.
+- `db_rag.py` — RAG database and embedding operations.
+- `redis_client.py` — Redis connection and memory operations.
+- `ollama_service.py` — Ollama integration and LLM responses.
+- `preprocessing_rag.py` — PDF text preprocessing.
+- `populate_db.py` — Document ingestion script.
+- `verify_chunks.py` — RAG database verification utility.
+
+### Important configurations
+
+**Python:** 3.12.10, 64-bit
+
+**PostgreSQL:** 17.12
+
+Database names:
+- `chatdb`
+- `ragdb`
+
+RAG vector dimension:
+- 1024
+
+Embedding model:
+- `BAAI/bge-m3`
+
+Ollama:
+- Base URL: `http://localhost:11434`
+- Model: `qwen3:4b`
+
+Redis:
+- Host: `localhost`
+- Port: `6379`
+- Implementation: Memurai
+
+FastAPI:
+- Host: `127.0.0.1`
+- Port: `8000`
+
+Frontend development origin:
+- `http://localhost:5173`
+
+### Hardware
+
+- Intel i5-12450HX
+- NVIDIA RTX 2050, 4 GB VRAM
+- RAM approximately 11.71 GB
+
+PyTorch is currently CPU-only (`2.15.0+cpu`), and CUDA availability was False. Ollama can use GPU independently.
+
+### Environment variables
+
+The backend `.env` contains configuration names for:
+
+- `CHAT_DB_NAME`
+- `CHAT_DB_USER`
+- `CHAT_DB_PASSWORD`
+- `CHAT_DB_HOST`
+- `CHAT_DB_PORT`
+- `RAG_DB_NAME`
+- `RAG_DB_USER`
+- `RAG_DB_PASSWORD`
+- `RAG_DB_HOST`
+- `RAG_DB_PORT`
+- `REDIS_HOST`
+- `REDIS_PORT`
+
+Never share `.env` passwords or secrets.
+
+## 6. Commands Required to Restart Services
+
+Open PowerShell.
+
+### Step 1: Navigate to backend
+
+```powershell
+cd C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend
+```
+
+### Step 2: Start PostgreSQL
+
+First identify the installed service:
+
+```powershell
+Get-Service *postgres*
+```
+
+If it is stopped, start it using the exact service name shown:
+
+```powershell
+Start-Service -Name "YOUR_POSTGRES_SERVICE_NAME"
+```
+
+### Step 3: Start Memurai
+
+Check its service:
+
+```powershell
+Get-Service *Memurai*
+```
+
+If stopped, start the service using its actual service name:
+
+```powershell
+Start-Service -Name "YOUR_MEMURAI_SERVICE_NAME"
+```
+
+### Step 4: Start Ollama
+
+Ollama executable:
+
+`C:\Users\mrayu\AppData\Local\Programs\Ollama\ollama.exe`
+
+If Ollama is not already running:
+
+```powershell
+Start-Process "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
+```
+
+Verify the model:
+
+```powershell
+ollama list
+```
+
+### Step 5: Start FastAPI
+
+```powershell
+cd C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+```
+
+Expected message:
+
+`Uvicorn running on http://127.0.0.1:8000`
+
+Keep this terminal open.
+
+### Step 6: Verify APIs
+
+Open another PowerShell window:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+```
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/models
+```
+
+Swagger:
+
+`http://127.0.0.1:8000/docs`
+
+### Step 7: Frontend
+
+Frontend startup will be checked on Day 5.
+
+First inspect the frontend's `package.json` and whether `node_modules` exists. Then use the project's configured development script, normally:
+
+```powershell
+npm run dev
+```
+
+Do not reinstall frontend dependencies unless a real error requires it.
+
+## 7. Changes Made to Project Files
+
+### Day 2
+
+`db_rag.py` was updated to support pgvector registration and vector handling using:
+
+- `register_vector`
+- `Vector`
+
+The RAG embedding insertion and retrieval test was successful inside a rolled-back transaction.
+
+### Day 3
+
+`ollama_service.py` was updated:
+
+- Memory update model changed to `qwen3:4b`.
+- Memory update timeout set to 300 seconds.
+- Normal chat timeout set to 120 seconds.
+
+Backups created:
+
+- `ollama_service.py.day3-backup`
+- `ollama_service.py.timeout-backup`
+
+### Day 4
+
+No permanent backend source-code changes were required.
+
+We only corrected the standalone verification scripts to load `.env` using an explicit path.
+
+No PDF ingestion was performed.
+
+No intentional PostgreSQL record deletion or Redis key deletion was performed.
+
+No unnecessary package installation was performed.
+
+## 8. Exact Next Step for Tomorrow
+
+### Day 5 — Frontend–Backend Integration
+
+**First task: Inspect the frontend configuration.**
+
+Start by checking:
+
+1. Frontend project structure.
+2. `package.json`.
+3. API base URL configuration.
+4. Existing API service/helper files.
+5. Chat component and SSE streaming implementation.
+6. Whether frontend dependencies are already installed.
+
+Then connect the React frontend to the running FastAPI backend.
+
+**Day 5 goal:** Successfully establish frontend-to-backend communication and begin testing the chat workflow and SSE streaming.
+
+Do not rewrite working components without first inspecting the existing implementation.
+
+---
+
+# Ready-to-Paste Prompt for Day 5
+
+Act as my Senior AI/ML Engineer, project mentor, and technical interview preparation coach.
+
+We are continuing my project **ScholarLens / Knowledge Copilot**.
+
+I have completed Day 4 successfully. Read this handover report carefully and continue from the exact current project state.
+
+## My development environment
+
+- Windows PowerShell 5.1
+- Python 3.12.10
+- Node.js 24.18
+- npm 11.16
+- PostgreSQL 17.12
+- Redis-compatible Memurai
+- Ollama with `qwen3:4b`
+- FastAPI + Uvicorn
+- React 19 + Vite + Tailwind CSS 4
+- BGE-M3 embeddings
+- pgvector
+
+## Project paths
+
+Root:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main`
+
+Backend:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend`
+
+Frontend:
+
+`C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\frontend`
+
+Backend virtual environment:
+
+`backend\.venv`
+
+## Already working — do not repeat setup
+
+- Python environment and dependencies verified.
+- PostgreSQL `chatdb` connected.
+- PostgreSQL `ragdb` connected.
+- pgvector installed and tested.
+- Redis PING returns True.
+- Ollama is running.
+- `qwen3:4b` is available.
+- BGE-M3 loads successfully.
+- `main.py` imports successfully.
+- FastAPI starts successfully on port 8000.
+- `/api/health` returns healthy and Ollama connected True.
+- `/api/models` returns `qwen3:4b`.
+- Swagger UI works at `http://127.0.0.1:8000/docs`.
+
+## Today's objective — Day 5
+
+Frontend–Backend Integration.
+
+Follow these steps:
+
+1. Inspect the frontend folder.
+2. Inspect `package.json`.
+3. Check whether `node_modules` exists.
+4. Inspect the API base URL.
+5. Inspect existing frontend API helper/service files.
+6. Inspect the chat component.
+7. Inspect existing SSE streaming logic.
+8. Identify actual issues before changing code.
+9. Connect React to FastAPI.
+10. Test the frontend and backend communication.
+11. Test SSE streaming carefully.
+12. Verify chat sessions and message history.
+
+## Important working rules
+
+- Explain everything in simple Hinglish.
+- Give exact PowerShell commands.
+- Give only 2–4 commands at a time.
+- Wait for my terminal output before proceeding.
+- Explain why we are running each command.
+- Do not assume errors without checking.
+- Do not reinstall packages unnecessarily.
+- Do not download large models unnecessarily.
+- Do not overwrite working files without explaining the reason and creating a backup.
+- Never expose `.env` secrets.
+- Do not delete database records or Redis keys.
+- Do not run `populate_db.py` or ingest PDFs without my explicit approval.
+- Do not test chat endpoints that modify data without explaining the side effects and getting my approval.
+- Preserve the existing architecture and code wherever possible.
+
+## Technical details to remember
+
+`main.py` imports `db_rag.py`, which initializes BGE-M3 at import time. Backend startup therefore loads the embedding model.
+
+`/api/health` currently checks Ollama and does not independently verify PostgreSQL or Redis.
+
+`/api/chat` uses PostgreSQL, Redis, RAG retrieval and Ollama streaming. Chat testing may create persistent records and update memory.
+
+The backend currently runs at:
+
+`http://127.0.0.1:8000`
+
+The Swagger documentation is available at:
+
+`http://127.0.0.1:8000/docs`
+
+## First action
+
+Start Day 5 by asking me to open the project in PowerShell and inspect the frontend directory and its existing configuration.
+
+Do not start changing code immediately.
+
+Guide me like a senior engineer teaching a beginner, one step at a time.
+
+At the end of Day 5, prepare another detailed progress and handover report so we can continue without repeating previous work.
+
+
+7/12/2026
+
+]
 
 ------------------------------------------------------------------
 
