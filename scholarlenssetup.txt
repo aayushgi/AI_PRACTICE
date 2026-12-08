@@ -2493,3 +2493,303 @@ While working, explain relevant concepts simply:
 After the fix is complete, prepare a short Day 6 learning and interview preparation report.
 
 **START EXACTLY FROM SECTION 7. Do not repeat the completed setup. First inspect the current reasoning filter.**
+
+
+-----------------------------------------------------------------------------------------------------------------------------------
+
+date 8/12/26
+
+# ScholarLens Debugging – Handover Context (December 8, 2026)
+
+Act as my Senior AI/ML Engineer and mentor. Help me debug my ScholarLens project step by step.
+
+## 1. My working preferences
+- Explain in simple Hinglish.
+- I am a beginner, so explain why we are doing each step.
+- Give exact, ready-to-paste Windows PowerShell 5.1 commands.
+- Give only 1–2 steps at a time and wait for my output.
+- Never assume a command succeeded without seeing its output.
+- Inspect code before editing.
+- Avoid unnecessary package/model installations, deleting files, database changes, or project restructuring.
+- Preserve existing project functionality.
+- Give complete corrected code only when necessary.
+
+## 2. Project details
+
+Project: ScholarLens / Knowledge Copilot
+
+Project root:
+C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main
+
+Backend:
+C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend
+
+Frontend:
+C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\frontend
+
+Tech stack:
+- React 19 + Vite + Tailwind CSS 4
+- FastAPI
+- Ollama
+- qwen3:4b local LLM
+- PostgreSQL 17 + pgvector
+- BGE-M3 embeddings
+- Redis/Memurai
+- SSE streaming
+
+Environment:
+- Windows PowerShell 5.1
+- Python 3.12.10 in backend virtual environment
+- Node 24.18
+- RTX 2050 4GB GPU
+- 11.71 GB RAM
+
+To activate backend environment:
+
+```powershell
+cd "C:\Users\mrayu\AI_Engineering\ScholarLens\knowledge-copilot-main\backend"
+.\.venv\Scripts\Activate.ps1
+```
+
+## 3. Current issue
+
+We are debugging the chat response generation in `backend/ollama_service.py`.
+
+Expected behaviour:
+- Normal Chat should display only the final answer.
+- Internal Qwen3 reasoning must never be exposed.
+- Thinking mode should also work correctly.
+- Frontend should receive streamed final answer tokens.
+
+Current symptoms:
+- Frontend displays a generic generation error or no response.
+- FastAPI sometimes returns HTTP 200 with only:
+  `data: {"done": true}`
+- No `content` events are received.
+
+## 4. Important code findings
+
+In `ollama_service.py`, function starts around line 244:
+
+```python
+async def generate_chat_response(
+    model: str,
+    prompt: str,
+    think: bool = False,
+    history: list = None,
+    user_memory: str = "",
+    context: str = ""
+) -> AsyncGenerator[str, None]:
+```
+
+Current system prompt selection:
+
+```python
+if context:
+    final_prompt = system_prompt_rag.format(
+        context=context
+    )
+else:
+    final_prompt = system_prompt.format(
+        user_memory=user_memory
+    )
+```
+
+Current payload:
+
+```python
+payload = {
+    "model": model,
+    "messages": [
+        {
+            "role": "system",
+            "content": final_prompt
+        },
+        *history,
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ],
+    "think": True,
+    "options": {
+        "temperature": 0.3,
+        "top_p": 0.9,
+        "num_predict": 2048
+    },
+    "stream": True
+}
+```
+
+Important: `think` is currently hardcoded to `True`, regardless of the function argument.
+
+Current streaming parser:
+
+```python
+async for line in response.aiter_lines():
+
+    if not line:
+        continue
+
+    try:
+        data = json.loads(line)
+    except json.JSONDecodeError:
+        continue
+
+    message = data.get("message", {})
+    token = message.get("content", "") or ""
+
+    if token:
+        yield token
+
+    if data.get("done", False):
+        # completion and memory update logic follows
+```
+
+The parser intentionally reads only `message.content`, not `message.thinking`, to avoid exposing internal reasoning.
+
+## 5. Tests already completed
+
+### Test A: isolated function with empty history/memory/context
+
+Called `generate_chat_response()` with:
+- model = qwen3:4b
+- prompt = "Explain RAG in 2 simple sentences."
+- think = False
+- history = []
+- user_memory = ""
+- context = ""
+
+Earlier this test succeeded and returned a final answer.
+
+After recent debugging changes, both `think=False` and `think=True` tests returned:
+
+```text
+OUTPUT: ''
+```
+
+### Test B: FastAPI endpoint
+
+POST request to:
+
+http://127.0.0.1:8000/api/chat
+
+Payload:
+
+```python
+{
+    "model": "qwen3:4b",
+    "message": "Explain RAG in 2 simple sentences.",
+    "chat_id": "debug-test",
+    "think": False
+}
+```
+
+Result:
+
+```text
+HTTP STATUS: 200
+data: {"done": true}
+```
+
+No content event was sent.
+
+### Test C: actual history and Redis memory
+
+Result:
+
+```text
+History type: list
+History count: 0
+History roles: []
+Memory type: NoneType
+Memory length: 0
+```
+
+The function completed without exception, but the output was empty in the later test.
+
+### Test D: direct Ollama API with simple user prompt
+
+POST to:
+
+http://localhost:11434/api/chat
+
+Payload used qwen3:4b, `think=True`, streaming enabled, temperature 0.3, top_p 0.9, num_predict 2048.
+
+Result:
+- HTTP 200
+- Initially `message.thinking` tokens
+- Then `message.content` tokens
+- Final event `done=True`
+
+So Ollama can produce final content.
+
+### Test E: direct Ollama API with ScholarLens system prompt
+
+Used:
+
+```python
+from ollama_service import system_prompt, OLLAMA_BASE_URL
+final_prompt = system_prompt.format(user_memory="")
+```
+
+Then sent this system prompt with the same simple user message:
+
+"Say exactly: Hello ScholarLens!"
+
+Result:
+
+```text
+HTTP: 200
+Thinking total: 9048
+Content total: 0
+Done: True
+```
+
+This is the most important finding.
+
+The simple user prompt without the ScholarLens system prompt generates final content, but with the current ScholarLens `system_prompt`, Qwen3 generates 9,048 characters of reasoning and zero final content.
+
+## 6. Most recent command / exact point to resume
+
+The latest assistant asked me to inspect the system prompt using:
+
+```powershell
+Select-String -Path .\ollama_service.py -Pattern "^system_prompt\s*=" -Context 0,65
+```
+
+I HAVE NOT RUN THIS COMMAND YET.
+
+Start here. Ask me to run this exact command and share the output.
+
+Inspect the complete `system_prompt` definition and identify which instruction may be causing Qwen3 to spend all its output budget on reasoning instead of generating final content.
+
+Do not immediately rewrite the entire prompt. First inspect it and propose the smallest safe change.
+
+Also inspect `system_prompt_rag` afterward if needed.
+
+## 7. Safety and debugging constraints
+
+- Do not read or print private chat history or memory content.
+- Do not expose `message.thinking` in the frontend.
+- Do not solve the issue by yielding reasoning tokens as final content.
+- Do not blindly remove the reasoning filter.
+- Do not change database, Redis, embeddings, or frontend unless evidence points there.
+- Preserve SSE format and memory-update logic.
+- Check Python syntax using:
+
+```powershell
+python -m py_compile .\ollama_service.py
+```
+
+## 8. Goal
+
+Fix ScholarLens so that:
+1. Qwen3 generates a final answer even with the ScholarLens system prompt.
+2. Only `message.content` is streamed to the frontend.
+3. Internal reasoning remains hidden.
+4. Both Normal Chat and Thinking mode work.
+5. FastAPI sends actual content events before `done: true`.
+6. Existing RAG, chat history, and memory functionality remain intact.
+
+Continue from section 6. Do not restart the entire debugging process.

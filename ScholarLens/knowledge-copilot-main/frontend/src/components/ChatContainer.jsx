@@ -257,7 +257,7 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
               </svg>
             </div>
             <div>
-              <h1 className="text-xl font-bold gradient-text">Knowledge Copilot</h1>
+              <h1 className="text-xl font-bold gradient-text">ScholarLens</h1>
               <p className="text-xs text-gray-400">Powered by Ollama</p>
             </div>
           </div>

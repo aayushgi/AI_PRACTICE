@@ -279,11 +279,11 @@ async def generate_chat_response(
                 "content": prompt
             }
         ],
-        "think": think,
+        "think": True,
         "options": {
-            "temperature": 0.8,
+            "temperature": 0.3,
             "top_p": 0.9,
-            "num_predict": 256
+            "num_predict": 2048
         },
         "stream": True
     }
@@ -300,11 +300,8 @@ async def generate_chat_response(
 
             user_turn_count += 1
 
-            # Buffer model output until reasoning ends
-            temp = ""
-            thinking_finished = False
-            saw_think_start = False
-
+            # Qwen3 reasoning is stored separately in message.thinking.
+            # Only final answer content is streamed and saved.
             async for line in response.aiter_lines():
 
                 if not line:
@@ -312,41 +309,16 @@ async def generate_chat_response(
 
                 try:
                     data = json.loads(line)
-
                 except json.JSONDecodeError:
                     continue
 
                 message = data.get("message", {})
-                token = message.get("content", "")
+                token = message.get("content", "") or ""
 
                 if token:
-                    if not thinking_finished:
-
-                        temp += token
-
-                        if "<think>" in temp:
-                            saw_think_start = True
-
-                        if "</think>" in temp:
-                            _, final_answer = temp.split(
-                                "</think>", 1
-                            )
-
-                            thinking_finished = True
-                            temp = ""
-
-                            if final_answer:
-                                yield final_answer
-
-                    else:
-                        yield token
+                    yield token
 
                 if data.get("done", False):
-
-                    # Fallback for models that do not emit think markers
-                    if not thinking_finished and temp:
-                        if not saw_think_start:
-                            yield temp
 
                     print(
                         f"History ({len(history)} msgs): {history}"
