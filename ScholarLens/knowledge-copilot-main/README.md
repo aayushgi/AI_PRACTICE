@@ -1,5 +1,5 @@
 <p align="center">
-  <h1 align="center">🧠 Knowledge Copilot</h1>
+  <h1 align="center">🧠 ScholarLens</h1>
   <p align="center">
     A RAG-powered AI chatbot that answers questions grounded in your research papers — with persistent memory, streaming responses, and a modern React UI.
   </p>
@@ -94,9 +94,7 @@ ChatBot/
 
 ### 1. Clone the Repository
 
-```bash
-git clone https://github.com/gurusewak-singh/knowledge-copilot.git
-cd knowledge-copilot
+
 ```
 
 ### 2. Set Up PostgreSQL
