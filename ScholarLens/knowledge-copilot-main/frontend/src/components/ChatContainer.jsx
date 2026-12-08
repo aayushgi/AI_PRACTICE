@@ -16,7 +16,7 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
   const [initialLoadDone, setInitialLoadDone] = useState(false);
 
   const messagesEndRef = useRef(null);
-  const messagesContainerRef = useRef(null);
+  
   const abortControllerRef = useRef(null);
   const currentPromptRef = useRef('');
   const currentResponseRef = useRef('');

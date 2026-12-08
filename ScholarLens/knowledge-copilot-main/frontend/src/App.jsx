@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import ChatContainer from './components/ChatContainer';
 import { fetchModels, checkHealth } from './services/api';
 

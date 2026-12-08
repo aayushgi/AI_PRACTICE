@@ -63,6 +63,7 @@ export async function fetchMessages(chatId = 'default', cursorId = null, limit =
   return await response.json();
 }
 
+
 export async function* streamChat(model, message, chatId = 'default', think = false, signal = null) {
   const response = await fetch(`${API_BASE_URL}/api/chat`, {
     method: 'POST',
@@ -79,33 +80,41 @@ export async function* streamChat(model, message, chatId = 'default', think = fa
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
+  let buffer = '';
 
   try {
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
 
-      const chunk = decoder.decode(value, { stream: true });
-      const lines = chunk.split('\n');
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
 
       for (const line of lines) {
         if (line.startsWith('data: ')) {
+          let data;
+
           try {
-            const data = JSON.parse(line.slice(6));
-            if (data.content) {
-              yield data.content;
-            }
-            if (data.done) {
-              return;
-            }
-            if (data.error) {
-              throw new Error(data.error);
-            }
-          } catch (e) {
-            // Skip invalid JSON
+            data = JSON.parse(line.slice(6));
+          } catch {
+            continue;
+          }
+
+          if (data.content) {
+            yield data.content;
+          }
+
+          if (data.error) {
+            throw new Error(data.error);
+          }
+
+          if (data.done) {
+            return;
           }
         }
       }
+
+      if (done) break;
     }
   } finally {
     reader.releaseLock();
