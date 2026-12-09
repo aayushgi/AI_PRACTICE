@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8000';
+﻿const API_BASE_URL = 'http://localhost:8000';
 
 export async function fetchModels() {
   const response = await fetch(`${API_BASE_URL}/api/models`);
@@ -146,4 +146,5 @@ export async function checkHealth() {
     return { status: 'error', ollama_connected: false };
   }
 }
+
 

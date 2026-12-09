@@ -279,7 +279,7 @@ async def generate_chat_response(
                 "content": prompt
             }
         ],
-        "think": True,
+        "think": think,
         "options": {
             "temperature": 0.3,
             "top_p": 0.9,

@@ -1,7 +1,14 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import ChatContainer from './components/ChatContainer';
 import { fetchModels, checkHealth } from './services/api';
 
+const particles = Array.from({ length: 28 }, (_, index) => ({
+  left: `${(index * 37) % 100}%`,
+  top: `${(index * 53) % 100}%`,
+  delay: `${(index % 7) * -1.1}s`,
+  duration: `${6 + (index % 5)}s`,
+  size: `${2 + (index % 3)}px`
+}));
 function App() {
   const [models, setModels] = useState([]);
   const [selectedModel, setSelectedModel] = useState('');
@@ -36,7 +43,7 @@ function App() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-12 h-12 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-400">Connecting to Ollama...</p>
         </div>
       </div>
@@ -58,15 +65,15 @@ function App() {
           </p>
           <ul className="text-left text-gray-400 text-sm space-y-2 mb-6">
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400">•</span>
+              <span className="text-teal-400">â€¢</span>
               Ollama is running on localhost:11434
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400">•</span>
+              <span className="text-teal-400">â€¢</span>
               Backend server is running on localhost:8000
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400">•</span>
+              <span className="text-teal-400">â€¢</span>
               You have at least one model installed
             </li>
           </ul>
@@ -88,6 +95,30 @@ function App() {
         <div className="bg-orb bg-orb-1"></div>
         <div className="bg-orb bg-orb-2"></div>
         <div className="bg-orb bg-orb-3"></div>
+
+        {/* Floating ambient particles */}
+        {particles.map((particle, index) => (
+          <span
+            key={index}
+            className="ambient-particle"
+            style={{
+              left: particle.left,
+              top: particle.top,
+              width: particle.size,
+              height: particle.size,
+              animationDelay: particle.delay,
+              "--particle-duration": particle.duration
+            }}
+          />
+        ))}
+
+        {/* Decorative atomic structure */}
+        <div className="atomic-system">
+          <div className="atomic-ring atomic-ring-one"></div>
+          <div className="atomic-ring atomic-ring-two"></div>
+          <div className="atomic-ring atomic-ring-three"></div>
+          <div className="atomic-core"></div>
+        </div>
       </div>
 
       {/* Main content layer */}
@@ -105,3 +136,5 @@ function App() {
 }
 
 export default App;
+
+

@@ -1,16 +1,16 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 /* Custom CSS Variables */
 :root {
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #12121a;
+  --bg-primary: #061316;
+  --bg-secondary: #0a1d20;
   --bg-glass: rgba(255, 255, 255, 0.05);
   --border-glass: rgba(255, 255, 255, 0.1);
   --text-primary: #ffffff;
   --text-secondary: #a0a0b0;
-  --accent-primary: #6366f1;
-  --accent-secondary: #8b5cf6;
-  --user-bubble: linear-gradient(135deg, #6366f1, #8b5cf6);
+  --accent-primary: #14b8a6;
+  --accent-secondary: #2dd4bf;
+  --user-bubble: linear-gradient(135deg, #14b8a6, #2dd4bf);
   --assistant-bubble: rgba(255, 255, 255, 0.08);
 }
 
@@ -106,7 +106,7 @@ body {
 
 /* Gradient text */
 .gradient-text {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+  background: linear-gradient(135deg, #14b8a6, #2dd4bf, #5eead4);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -125,18 +125,18 @@ body {
 
 /* Input focus glow */
 .input-glow:focus {
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 0 2px rgba(20, 184, 166, 0.3);
 }
 
 /* Button hover effect */
 .btn-primary {
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  background: linear-gradient(135deg, #14b8a6, #2dd4bf);
   transition: all 0.3s ease;
 }
 
 .btn-primary:hover {
   transform: scale(1.02);
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 20px rgba(20, 184, 166, 0.4);
 }
 
 .btn-primary:disabled {
@@ -158,7 +158,7 @@ body {
 .bg-orb-1 {
   width: 300px;
   height: 300px;
-  background: #6366f1;
+  background: #14b8a6;
   top: -80px;
   right: -80px;
 }
@@ -166,7 +166,7 @@ body {
 .bg-orb-2 {
   width: 250px;
   height: 250px;
-  background: #8b5cf6;
+  background: #2dd4bf;
   bottom: -60px;
   left: -60px;
 }
@@ -174,7 +174,7 @@ body {
 .bg-orb-3 {
   width: 180px;
   height: 180px;
-  background: #a855f7;
+  background: #5eead4;
   top: 40%;
   left: 25%;
 }
@@ -194,7 +194,7 @@ body {
   font-weight: 700;
   margin-top: 1.25em;
   margin-bottom: 0.5em;
-  background: linear-gradient(135deg, #a5b4fc, #c4b5fd, #f0abfc);
+  background: linear-gradient(135deg, #99f6e4, #5eead4, #2dd4bf);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -207,13 +207,13 @@ body {
 
 /* Bold text - highlighted look */
 .markdown-content strong {
-  color: #c4b5fd;
+  color: #5eead4;
   font-weight: 600;
 }
 
 /* Italic */
 .markdown-content em {
-  color: #a5b4fc;
+  color: #99f6e4;
   font-style: italic;
 }
 
@@ -238,32 +238,32 @@ body {
 }
 
 .markdown-content li::marker {
-  color: #8b5cf6;
+  color: #2dd4bf;
 }
 
 /* Horizontal rule */
 .markdown-content hr {
   border: none;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5), transparent);
+  background: linear-gradient(90deg, transparent, rgba(45, 212, 191, 0.5), transparent);
   margin: 1em 0;
 }
 
 /* Code - inline */
 .markdown-content code {
-  background: rgba(139, 92, 246, 0.2);
-  border: 1px solid rgba(139, 92, 246, 0.3);
+  background: rgba(45, 212, 191, 0.2);
+  border: 1px solid rgba(45, 212, 191, 0.3);
   border-radius: 4px;
   padding: 0.15em 0.4em;
   font-family: 'Fira Code', 'Consolas', monospace;
   font-size: 0.9em;
-  color: #e9d5ff;
+  color: #ccfbf1;
 }
 
 /* Code blocks */
 .markdown-content pre {
   background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(45, 212, 191, 0.2);
   border-radius: 8px;
   padding: 1em;
   overflow-x: auto;
@@ -287,15 +287,15 @@ body {
 }
 
 .markdown-content thead {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(139, 92, 246, 0.3));
+  background: linear-gradient(135deg, rgba(20, 184, 166, 0.3), rgba(45, 212, 191, 0.3));
 }
 
 .markdown-content th {
   padding: 0.6em 0.8em;
   text-align: left;
   font-weight: 600;
-  color: #c4b5fd;
-  border-bottom: 2px solid rgba(139, 92, 246, 0.4);
+  color: #5eead4;
+  border-bottom: 2px solid rgba(45, 212, 191, 0.4);
 }
 
 .markdown-content td {
@@ -304,13 +304,13 @@ body {
 }
 
 .markdown-content tbody tr:hover {
-  background: rgba(139, 92, 246, 0.1);
+  background: rgba(45, 212, 191, 0.1);
 }
 
 /* Blockquotes */
 .markdown-content blockquote {
-  border-left: 3px solid #8b5cf6;
-  background: rgba(139, 92, 246, 0.1);
+  border-left: 3px solid #2dd4bf;
+  background: rgba(45, 212, 191, 0.1);
   margin: 0.75em 0;
   padding: 0.5em 1em;
   border-radius: 0 8px 8px 0;
@@ -322,11 +322,126 @@ body {
 
 /* Links */
 .markdown-content a {
-  color: #a5b4fc;
+  color: #99f6e4;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .markdown-content a:hover {
-  color: #c4b5fd;
+  color: #5eead4;
 }
+
+/* Midnight Teal ambient effects */
+@keyframes particleFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(12px, -24px, 0); }
+}
+
+@keyframes orbitRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tealGlow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.75; }
+}
+
+.ambient-particle {
+  animation: particleFloat 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.atomic-orbit {
+  animation: orbitRotate 18s linear infinite;
+  transform-origin: center;
+}
+
+.atomic-core {
+  animation: tealGlow 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-particle,
+  .atomic-orbit,
+  .atomic-core,
+  .atomic-ring-one,
+  .atomic-ring-two,
+  .atomic-ring-three {
+    animation: none !important;
+  }
+}
+
+/* Floating particles */
+.ambient-particle {
+  position: absolute;
+  border-radius: 50%;
+  background: #5eead4;
+  box-shadow: 0 0 8px rgba(45, 212, 191, 0.8);
+  opacity: 0.55;
+  animation: particleFloat var(--particle-duration, 7s) ease-in-out infinite;
+}
+
+/* Atomic orbital decoration */
+.atomic-system {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  top: 12%;
+  right: 10%;
+  opacity: 0.22;
+  filter: drop-shadow(0 0 12px rgba(20, 184, 166, 0.4));
+}
+
+.atomic-ring {
+  position: absolute;
+  inset: 30% 0;
+  border: 1px solid rgba(45, 212, 191, 0.9);
+  border-radius: 50%;
+}
+
+.atomic-ring::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5eead4;
+  box-shadow: 0 0 12px #2dd4bf;
+}
+
+.atomic-ring-one {
+  animation: orbitRotate 12s linear infinite;
+}
+
+.atomic-ring-two {
+  animation: orbitRotateTilted 16s linear infinite;
+}
+
+.atomic-ring-three {
+  animation: orbitRotateReverse 20s linear infinite;
+}
+
+@keyframes orbitRotateTilted {
+  from { transform: rotate(60deg); }
+  to { transform: rotate(420deg); }
+}
+
+@keyframes orbitRotateReverse {
+  from { transform: rotate(120deg); }
+  to { transform: rotate(-240deg); }
+}
+
+.atomic-core {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  top: calc(50% - 6px);
+  left: calc(50% - 6px);
+  border-radius: 50%;
+  background: #99f6e4;
+  box-shadow: 0 0 18px #2dd4bf;
+}
+

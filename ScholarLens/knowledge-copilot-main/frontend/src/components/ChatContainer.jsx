@@ -1,3 +1,4 @@
+﻿
 import { useState, useRef, useEffect, useCallback } from 'react';
 import MessageList from './MessageList';
 import ChatInput from './ChatInput';
@@ -16,11 +17,11 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
   const [initialLoadDone, setInitialLoadDone] = useState(false);
 
   const messagesEndRef = useRef(null);
-  
   const abortControllerRef = useRef(null);
   const currentPromptRef = useRef('');
   const currentResponseRef = useRef('');
-  const [canLoadMore, setCanLoadMore] = useState(false); // Prevent auto-load on initial render
+
+  const [canLoadMore, setCanLoadMore] = useState(false);
 
   // Load initial messages on mount or when chatId changes
   useEffect(() => {
@@ -38,7 +39,6 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
         setNextCursor(data.next_cursor);
         setInitialLoadDone(true);
 
-        // Wait before enabling scroll-triggered loading (prevent immediate auto-load)
         setTimeout(() => {
           setCanLoadMore(true);
         }, 500);
@@ -48,29 +48,30 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
         setCanLoadMore(true);
       }
     };
+
     loadInitialMessages();
   }, [chatId]);
 
-  // Ref to track scroll container for position preservation
+  // Scroll container refs
   const scrollContainerRef = useRef(null);
   const prevScrollHeightRef = useRef(0);
   const prevScrollTopRef = useRef(0);
 
-  // Load more messages when scrolling to top
+  // Load older messages
   const loadMoreMessages = useCallback(async () => {
     if (isLoadingMore || !hasMore || !nextCursor) return;
 
-    // Save current scroll position before loading
     if (scrollContainerRef.current) {
       prevScrollHeightRef.current = scrollContainerRef.current.scrollHeight;
       prevScrollTopRef.current = scrollContainerRef.current.scrollTop;
     }
 
     setIsLoadingMore(true);
+
     try {
       const data = await fetchMessages(chatId, nextCursor, 20);
+
       if (data.messages.length > 0) {
-        // Prepend older messages
         setMessages(prev => [...data.messages, ...prev]);
         setHasMore(data.has_more);
         setNextCursor(data.next_cursor);
@@ -82,19 +83,17 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
     }
   }, [isLoadingMore, hasMore, nextCursor, chatId]);
 
-  // Restore scroll position after loading older messages (runs synchronously after DOM update)
+  // Restore scroll position after loading older messages
   useEffect(() => {
     if (scrollContainerRef.current && prevScrollHeightRef.current > 0) {
-      // Use requestAnimationFrame for smoother transition
       requestAnimationFrame(() => {
         if (scrollContainerRef.current) {
           const newScrollHeight = scrollContainerRef.current.scrollHeight;
           const heightDiff = newScrollHeight - prevScrollHeightRef.current;
 
-          // Smoothly adjust scroll position
           scrollContainerRef.current.scrollTo({
             top: prevScrollTopRef.current + heightDiff,
-            behavior: 'instant' // Use 'instant' for immediate position, then it feels natural
+            behavior: 'instant'
           });
 
           prevScrollHeightRef.current = 0;
@@ -104,13 +103,18 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
     }
   }, [messages]);
 
-  // Scroll handler for infinite scroll - only trigger if user has scrolled
+  // Infinite scroll handler
   const handleScroll = useCallback((e) => {
-    if (!initialLoadDone || !canLoadMore) return; // Don't load during initial setup or cooldown
+    if (!initialLoadDone || !canLoadMore) return;
 
     const { scrollTop, scrollHeight, clientHeight } = e.target;
-    // Only load more if user is near top AND there's content to scroll (not just initial view)
-    if (scrollTop < 100 && hasMore && !isLoadingMore && scrollHeight > clientHeight) {
+
+    if (
+      scrollTop < 100 &&
+      hasMore &&
+      !isLoadingMore &&
+      scrollHeight > clientHeight
+    ) {
       loadMoreMessages();
     }
   }, [hasMore, isLoadingMore, loadMoreMessages, initialLoadDone, canLoadMore]);
@@ -119,58 +123,58 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Track if we just finished loading older messages (to prevent scroll to bottom)
   const wasLoadingMoreRef = useRef(false);
 
   useEffect(() => {
     wasLoadingMoreRef.current = isLoadingMore;
   }, [isLoadingMore]);
 
-  // Scroll to bottom only on initial load (scroll after short delay for render)
+  // Scroll to bottom after initial load
   useEffect(() => {
     if (initialLoadDone && messages.length > 0 && !wasLoadingMoreRef.current) {
-      // Only scroll on initial load, not when loading more
       const timeoutId = setTimeout(() => {
         if (!wasLoadingMoreRef.current) {
           scrollToBottom();
         }
       }, 100);
+
       return () => clearTimeout(timeoutId);
     }
-  }, [initialLoadDone]); // Only run on initial load
+  }, [initialLoadDone]);
 
+  // Send message and stream response
   const handleSendMessage = async (content) => {
     if (!content.trim() || isStreaming) return;
 
     const trimmedContent = content.trim();
+
     currentPromptRef.current = trimmedContent;
     currentResponseRef.current = '';
 
-    // Add user message
     const userMessage = {
       id: Date.now(),
       role: 'user',
       content: trimmedContent,
     };
-    setMessages((prev) => [...prev, userMessage]);
 
-    // Scroll to bottom when user sends a message
+    setMessages(prev => [...prev, userMessage]);
+
     setTimeout(() => scrollToBottom(), 50);
 
-    // Add empty assistant message for streaming
     const assistantMessage = {
       id: Date.now() + 1,
       role: 'assistant',
       content: '',
     };
-    setMessages((prev) => [...prev, assistantMessage]);
+
+    setMessages(prev => [...prev, assistantMessage]);
     setIsStreaming(true);
 
-    // Create abort controller for this request
     abortControllerRef.current = new AbortController();
 
     try {
       let fullResponse = '';
+
       for await (const chunk of streamChat(
         selectedModel,
         trimmedContent,
@@ -180,28 +184,35 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
       )) {
         fullResponse += chunk;
         currentResponseRef.current = fullResponse;
-        setMessages((prev) => {
+
+        setMessages(prev => {
           const updated = [...prev];
+
           updated[updated.length - 1] = {
             ...updated[updated.length - 1],
             content: fullResponse,
           };
+
           return updated;
         });
       }
     } catch (error) {
       if (error.name === 'AbortError') {
-        // User stopped the generation - don't show error
         console.log('Generation stopped by user');
       } else {
         console.error('Streaming error:', error);
-        setMessages((prev) => {
+
+        setMessages(prev => {
           const updated = [...prev];
+
           updated[updated.length - 1] = {
             ...updated[updated.length - 1],
-            content: currentResponseRef.current || 'Sorry, an error occurred while generating the response.',
+            content:
+              currentResponseRef.current ||
+              'Sorry, an error occurred while generating the response.',
             isError: !currentResponseRef.current,
           };
+
           return updated;
         });
       }
@@ -211,24 +222,28 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
     }
   };
 
+  // Stop generation
   const handleStopGeneration = async () => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
 
-      // Save partial history to backend
       if (currentPromptRef.current && currentResponseRef.current) {
-        await stopChat(currentPromptRef.current, currentResponseRef.current, chatId);
+        await stopChat(
+          currentPromptRef.current,
+          currentResponseRef.current,
+          chatId
+        );
       }
     }
   };
 
+  // Clear current chat messages
   const clearChat = () => {
     setMessages([]);
   };
 
   return (
     <>
-      {/* Sidebar */}
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -237,43 +252,60 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
         onNewChat={onChatChange}
       />
 
-      <div className="flex flex-col h-full max-w-4xl mx-auto p-4">
+      <div className="flex flex-col h-full min-h-0 w-full max-w-4xl mx-auto p-3 sm:p-4">
+
         {/* Header */}
-        <header className="glass rounded-2xl p-4 mb-4 flex items-center justify-between animate-fade-in">
-          <div className="flex items-center gap-3">
-            {/* Hamburger Menu Button */}
+        <header className="glass rounded-2xl p-3 sm:p-4 mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-3 animate-fade-in">
+
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Hamburger Menu */}
             <button
               onClick={() => setSidebarOpen(true)}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              className="p-2 hover:bg-white/10 rounded-lg transition-colors flex-shrink-0"
               title="Open chats"
+              aria-label="Open chats"
             >
               <svg className="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
-              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+
+            {/* Atomic Logo */}
+            <div className="relative w-11 h-11 flex-shrink-0 rounded-xl border border-teal-300/20 bg-gradient-to-br from-teal-400/20 to-cyan-500/10 flex items-center justify-center shadow-lg shadow-teal-950/30">
+              <svg className="w-7 h-7 text-teal-300" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6">
+                <ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(45 24 24)" />
+                <ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(-45 24 24)" />
+                <ellipse cx="24" cy="24" rx="19" ry="8" />
+                <circle cx="24" cy="24" r="3.5" fill="currentColor" stroke="none" />
+                <circle cx="38" cy="15" r="2" fill="currentColor" stroke="none" />
               </svg>
             </div>
-            <div>
-              <h1 className="text-xl font-bold gradient-text">ScholarLens</h1>
-              <p className="text-xs text-gray-400">Powered by Ollama</p>
+
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold gradient-text tracking-tight">
+                ScholarLens
+              </h1>
+              <p className="text-xs text-gray-400 tracking-wide truncate">
+                AI Research Assistant
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          {/* Header Controls */}
+          <div className="flex items-center justify-end gap-2 sm:gap-3 w-full sm:w-auto min-w-0">
             <ModelSelector
               models={models}
               selectedModel={selectedModel}
               onChange={onModelChange}
               disabled={isStreaming}
             />
+
             <button
               onClick={clearChat}
               disabled={isStreaming || messages.length === 0}
-              className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex-shrink-0"
               title="Clear chat"
+              aria-label="Clear chat"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -283,7 +315,7 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
         </header>
 
         {/* Messages */}
-        <div className="flex-1 glass rounded-2xl overflow-hidden flex flex-col">
+        <div className="flex-1 min-h-0 glass rounded-2xl overflow-hidden flex flex-col">
           <MessageList
             messages={messages}
             isStreaming={isStreaming}
@@ -291,6 +323,8 @@ function ChatContainer({ models, selectedModel, onModelChange, chatId, onChatCha
             onScroll={handleScroll}
             isLoadingMore={isLoadingMore}
             scrollContainerRef={scrollContainerRef}
+            initialLoadDone={initialLoadDone}
+            onSend={handleSendMessage}
           />
 
           {/* Input */}

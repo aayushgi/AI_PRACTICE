@@ -35,7 +35,14 @@ app = FastAPI(title="ChatBot API", version="1.0.0")
 # CORS for React dev server
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "localhost:5432", "http://127.0.0.1:5432"],
+    allow_origins=[
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+    "localhost:5432",
+    "http://127.0.0.1:5432"
+],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
