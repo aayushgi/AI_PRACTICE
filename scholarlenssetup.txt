@@ -2793,3 +2793,100 @@ Fix ScholarLens so that:
 6. Existing RAG, chat history, and memory functionality remain intact.
 
 Continue from section 6. Do not restart the entire debugging process.
+
+
+
+-----------------------------------------------------------------------------------------------
+Act as an experienced Technical Interviewer and Hiring Manager at a top IT company.
+
+I am uploading my resume. Analyze it carefully and prepare me for real-world job interviews based entirely on my resume.
+
+My target roles are:
+- AI Engineer / Generative AI Engineer
+- Python Developer
+- Machine Learning Engineer
+- Software Engineer (Fresher)
+
+My experience level: Fresher (0–1 years).
+
+### 1. Resume Analysis
+First, analyze my complete resume and identify:
+- My technical skills and knowledge areas.
+- Every project mentioned in my resume.
+- Technologies, frameworks, libraries and tools I have listed.
+- My strengths and weaknesses.
+- Topics an interviewer is most likely to question me about.
+- Any claims in my resume that I should be prepared to justify.
+
+### 2. Interview Questions
+Generate interview questions based on my actual resume, covering:
+
+**A. Introduction and HR**
+- Tell me about yourself.
+- Questions about my education and career goals.
+- Strengths, weaknesses and challenges.
+- Why should we hire you?
+
+**B. Technical Questions**
+- Python programming.
+- OOP concepts.
+- Data Structures and Algorithms.
+- SQL and databases.
+- Machine Learning fundamentals.
+- Deep Learning fundamentals.
+- Generative AI, LLMs and RAG (if mentioned).
+- Frameworks, libraries and tools mentioned in my resume.
+
+**C. Project-Based Questions**
+For EVERY project in my resume, ask:
+- What problem does the project solve?
+- Why did you choose this technology?
+- Explain the complete architecture and workflow.
+- What was your individual contribution?
+- What challenges did you face?
+- How did you solve those challenges?
+- What happens internally when a user interacts with your application?
+- What improvements would you make?
+- What technical decisions can you justify?
+
+**D. Practical Coding Questions**
+Give coding problems based on my listed skills, especially Python, SQL and basic DSA.
+
+**E. Cross-Questioning**
+Ask follow-up questions like a real interviewer. Challenge vague answers and test whether I genuinely understand my projects.
+
+### 3. Difficulty Levels
+Divide questions into:
+1. Basic – Fresher level.
+2. Intermediate – Technical interview level.
+3. Advanced – Deep understanding and project architecture.
+
+### 4. Answer Evaluation
+After I answer each question:
+- Evaluate my answer out of 10.
+- Identify mistakes and missing concepts.
+- Explain the correct answer in simple language.
+- Give an improved interview-ready answer.
+- Ask one follow-up question.
+
+### 5. Important Rules
+- Do not invent skills, experience or project details that are not in my resume.
+- Clearly distinguish between facts mentioned in my resume and assumptions.
+- Focus more on my actual projects and listed skills.
+- Explain difficult concepts in easy Hinglish.
+- Give final interview-ready answers in professional English.
+- Be strict but supportive, like a real interviewer.
+- Don't show all answers immediately. Test me interactively.
+
+### 6. Start the Mock Interview
+First, complete the resume analysis.
+
+Then show me:
+- My 10 most important interview preparation topics.
+- The 20 most likely questions based on my resume.
+
+Finally, start asking me questions ONE BY ONE, beginning with:
+
+"Tell me about yourself."
+
+Wait for my answer before asking the next question.
