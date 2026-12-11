@@ -1,251 +1,282 @@
-<p align="center">
-  <h1 align="center">🧠 ScholarLens</h1>
-  <p align="center">
-    A RAG-powered AI chatbot that answers questions grounded in your research papers — with persistent memory, streaming responses, and a modern React UI.
-  </p>
-</p>
+# 🧠 ScholarLens — AI-Powered Research Assistant
 
-<br/>
+ScholarLens is an AI-powered research assistant designed to help users explore technical research papers through natural language conversations. It combines Retrieval-Augmented Generation (RAG), semantic search, and conversational memory to provide context-aware responses based on an indexed research collection.
 
-## ✨ Features
+The application features a React-based interface, a FastAPI backend, and a PostgreSQL-powered vector search system.
 
-| Feature | Description |
+## ✨ What ScholarLens Offers
+
+| Feature | Details |
 |---|---|
-| **RAG Pipeline** | Retrieval-Augmented Generation using BGE-M3 embeddings + PostgreSQL pgvector for semantic search over research papers |
-| **Streaming Chat** | Real-time token-by-token response streaming via Server-Sent Events (SSE) |
-| **User Memory** | Automatically extracts and remembers user preferences/interests across sessions using Redis |
-| **Chat Sessions** | Create, rename, and delete independent chat sessions with full message history |
-| **PDF Preprocessing** | Industry-grade PDF text extraction with OCR fix, hyphen repair, academic noise removal, and unicode normalization |
-| **Smart Chunking** | Sentence-aware text chunking with token-level overlap for optimal retrieval quality |
-| **Markdown Rendering** | Full markdown + GFM support in chat responses (tables, code blocks, lists) |
-| **Model Switching** | Dynamically switch between any locally available Ollama model |
-| **Infinite Scroll** | Cursor-based paginated message loading for efficient chat history browsing |
+| Research Paper Q&A | Ask questions about indexed research papers using natural language. |
+| Semantic Retrieval | Finds relevant document sections using BGE-M3 embeddings and pgvector. |
+| Live Response Streaming | Displays generated answers progressively through Server-Sent Events (SSE). |
+| Conversation Memory | Uses Redis to retain selected user context across conversations. |
+| Chat Management | Create, rename, delete, and revisit separate chat sessions. |
+| PDF Processing | Extracts and cleans text from research PDFs before indexing. |
+| Contextual Chunking | Splits extracted content into smaller overlapping sections for retrieval. |
+| Markdown Support | Displays formatted answers, lists, tables, and code blocks. |
+| Model Selection | Allows users to choose from locally available Ollama models. |
+| Chat History Pagination | Loads older messages when needed instead of retrieving the entire conversation at once. |
 
-<br/>
+## 🏗️ System Design
 
-## 🏗️ Architecture
+ScholarLens follows a frontend-backend architecture. The frontend communicates with the API using HTTP requests and SSE streaming.
 
+```text
+             USER
+               |
+               v
+       React + Vite Frontend
+               |
+          HTTP / SSE
+               |
+               v
+          FastAPI Backend
+               |
+       +-------+-------+
+       |       |       |
+       v       v       v
+    Ollama PostgreSQL Redis
+     LLM    + pgvector Memory
+               |
+               v
+        BGE-M3 Embeddings
+               |
+               v
+       Retrieved PDF Content
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    Frontend (React 19)                   │
-│        Vite · Tailwind CSS v4 · react-markdown          │
-└────────────────────────┬────────────────────────────────┘
-                         │  HTTP / SSE
-┌────────────────────────▼────────────────────────────────┐
-│                  Backend (FastAPI)                       │
-│         uvicorn · httpx · pydantic · async I/O          │
-├─────────────┬──────────────┬────────────────────────────┤
-│  Ollama     │  PostgreSQL  │  Redis                     │
-│  (LLM)     │  (Chat + RAG)│  (User Memory)             │
-└─────────────┴──────────────┴────────────────────────────┘
-```
 
-<br/>
+### How the RAG workflow operates
 
-## 📂 Project Structure
+1. Research PDFs are processed to extract readable text.
+2. Extracted content is divided into overlapping chunks.
+3. BGE-M3 converts the chunks into numerical embeddings.
+4. The embeddings are stored in PostgreSQL using pgvector.
+5. When a user asks a question, the system searches for relevant chunks.
+6. Retrieved information is passed to the language model as context.
+7. The generated response is streamed back to the frontend.
 
-```
-ChatBot/
+## 🛠️ Technology Stack
+
+**Frontend**
+- React 19
+- Vite
+- Tailwind CSS v4
+- React Markdown
+- Remark GFM
+
+**Backend**
+- Python
+- FastAPI
+- Uvicorn
+- HTTPX
+- Pydantic
+- PyMuPDF
+
+**AI and Retrieval**
+- Ollama
+- Qwen3 4B
+- BGE-M3
+- FlagEmbedding
+- PyTorch
+- Transformers
+
+**Data and Storage**
+- PostgreSQL
+- pgvector
+- Redis
+
+## 📁 Repository Layout
+
+```text
+ScholarLens/
+│
 ├── backend/
-│   ├── main.py                 # FastAPI server & API routes
-│   ├── ollama_service.py       # LLM interaction, system prompts, memory updates
-│   ├── db.py                   # Chat message & session persistence (PostgreSQL)
-│   ├── db_rag.py               # RAG vector store — embedding + semantic search
-│   ├── preprocessing_rag.py    # PDF text extraction & cleaning pipeline
-│   ├── populate_db.py          # Chunking & database population script
-│   ├── redis_client.py         # Redis client for user memory storage
-│   ├── requirements.txt        # Python dependencies
-│   ├── .env                    # Environment variables (not committed)
-│   └── data/                   # Research paper PDFs (knowledge base)
+│   ├── main.py
+│   ├── ollama_service.py
+│   ├── db.py
+│   ├── db_rag.py
+│   ├── preprocessing_rag.py
+│   ├── populate_db.py
+│   ├── redis_client.py
+│   ├── requirements.txt
+│   └── data/
+│       └── research_papers.pdf
 │
 └── frontend/
     ├── src/
-    │   ├── App.jsx             # Root component with health check & model init
     │   ├── components/
-    │   │   ├── ChatContainer.jsx    # Main chat orchestrator
-    │   │   ├── ChatInput.jsx        # Message input with send/stop controls
-    │   │   ├── MessageBubble.jsx    # Individual message renderer (markdown)
-    │   │   ├── MessageList.jsx      # Scrollable message list with pagination
-    │   │   ├── ModelSelector.jsx    # Ollama model dropdown
-    │   │   ├── Sidebar.jsx          # Chat session management panel
-    │   │   └── TypingIndicator.jsx  # Animated typing dots
-    │   └── services/
-    │       └── api.js           # API client (fetch + SSE streaming)
+    │   ├── services/
+    │   └── App.jsx
     ├── package.json
     └── vite.config.js
 ```
 
-<br/>
+## ⚙️ Running the Project Locally
 
-## ⚙️ Prerequisites
+### Requirements
 
-| Dependency | Purpose |
-|---|---|
-| **Python 3.10+** | Backend runtime |
-| **Node.js 18+** | Frontend tooling |
-| **PostgreSQL 15+** | Chat history + vector store (with `pgvector` extension) |
-| **Redis** | User memory cache |
-| **Ollama** | Local LLM inference engine |
-| **CUDA GPU** *(recommended)* | Accelerates BGE-M3 embedding model |
+Make sure the following tools are available:
 
-<br/>
+- Python 3.10 or newer
+- Node.js 18 or newer
+- PostgreSQL with the pgvector extension
+- Redis-compatible server
+- Ollama
 
-## 🚀 Getting Started
+### 1. Get the source code
 
-### 1. Clone the Repository
-
-
+```bash
+git clone YOUR_REPOSITORY_URL
+cd ScholarLens
 ```
 
-### 2. Set Up PostgreSQL
+Replace `YOUR_REPOSITORY_URL` with your GitHub repository URL.
 
-Create two databases and enable the `pgvector` extension:
+### 2. Prepare the databases
+
+Create two PostgreSQL databases:
+
+- `chatdb` — stores conversations and chat sessions.
+- `ragdb` — stores document chunks and their vector embeddings.
+
+Enable pgvector in the RAG database:
 
 ```sql
--- Chat database
-CREATE DATABASE chatdb;
-\c chatdb
-
-CREATE TABLE chat_messages (
-    id SERIAL PRIMARY KEY,
-    user_id VARCHAR(100) NOT NULL,
-    chat_id VARCHAR(100) NOT NULL,
-    role VARCHAR(20) NOT NULL,
-    content TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE chat_sessions (
-    id SERIAL PRIMARY KEY,
-    user_id VARCHAR(100) NOT NULL,
-    chat_id VARCHAR(100) UNIQUE NOT NULL,
-    title VARCHAR(255) DEFAULT 'New Chat',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- RAG database
-CREATE DATABASE ragdb;
-\c ragdb
 CREATE EXTENSION IF NOT EXISTS vector;
-
-CREATE TABLE chunks (
-    id VARCHAR(100) PRIMARY KEY,
-    content TEXT NOT NULL,
-    embedding vector(1024)
-);
 ```
 
-### 3. Set Up Redis
+The application uses the database tables defined in its backend database modules.
+
+### 3. Configure Redis
+
+Start a Redis-compatible server and make sure it is accessible from the backend.
+
+### 4. Configure Ollama
+
+Install Ollama and download a compatible language model.
+
+Example:
 
 ```bash
-# Linux / macOS
-sudo systemctl start redis
-
-# Windows (via WSL or Docker)
-docker run -d --name redis -p 6379:6379 redis
+ollama pull qwen3:4b
 ```
 
-### 4. Set Up Ollama
+### 5. Configure environment variables
 
-```bash
-# Install from https://ollama.com
-# Pull a model
-ollama pull llama3
-```
-
-### 5. Configure Environment Variables
-
-Create `backend/.env`:
+Create a `.env` file inside the backend directory.
 
 ```env
-# Chat DB
 CHAT_DB_NAME=chatdb
 CHAT_DB_USER=postgres
 CHAT_DB_PASSWORD=your_password
 CHAT_DB_HOST=localhost
 CHAT_DB_PORT=5432
 
-# RAG DB
 RAG_DB_NAME=ragdb
 RAG_DB_USER=postgres
 RAG_DB_PASSWORD=your_password
 RAG_DB_HOST=localhost
 RAG_DB_PORT=5432
 
-# Redis
 REDIS_HOST=localhost
 REDIS_PORT=6379
 
-# Ollama
 OLLAMA_BASE_URL=http://localhost:11434
 ```
 
-### 6. Install & Run the Backend
+Use your own database credentials. Never upload `.env` or API keys to a public repository.
+
+### 6. Install backend dependencies
 
 ```bash
 cd backend
+
+python -m venv .venv
+```
+
+Activate the environment and install the dependencies:
+
+```bash
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+
 pip install -r requirements.txt
+```
 
-# Populate the vector database with your PDFs (one-time)
+If setting up a fresh database, process the research papers once:
+
+```bash
 python populate_db.py
+```
 
-# Start the API server
+Start the API:
+
+```bash
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### 7. Install & Run the Frontend
+Backend API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### 7. Start the frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
+
 npm install
 npm run dev
 ```
 
-Open **http://localhost:5173** in your browser.
+Open the local development URL displayed by Vite in your terminal.
 
-<br/>
+## 🔌 API Endpoints
 
-## 🔌 API Reference
-
-| Method | Endpoint | Description |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| `GET` | `/api/health` | Health check (API + Ollama status) |
-| `GET` | `/api/models` | List available Ollama models |
-| `POST` | `/api/chat` | Stream a chat response (SSE) |
-| `POST` | `/api/stop` | Save partial response on stop |
-| `POST` | `/api/chat/new` | Create a new chat session |
-| `POST` | `/api/chat/delete` | Delete a chat session |
-| `POST` | `/api/chat/rename` | Rename a chat session |
-| `GET` | `/api/chat/sessions` | List all chat sessions |
-| `GET` | `/api/messages` | Paginated message retrieval |
+| GET | `/api/health` | Checks backend service status |
+| GET | `/api/models` | Retrieves available language models |
+| POST | `/api/chat` | Processes a message and streams the response |
+| POST | `/api/stop` | Handles stopping an active response |
+| POST | `/api/chat/new` | Creates a conversation |
+| POST | `/api/chat/delete` | Removes a conversation |
+| POST | `/api/chat/rename` | Updates a conversation title |
+| GET | `/api/chat/sessions` | Retrieves conversation sessions |
+| GET | `/api/messages` | Loads paginated conversation messages |
 
-<br/>
+## 📚 Research Collection
 
-## 🧩 Tech Stack
+The current knowledge base contains research and learning material covering:
 
-**Backend:** Python · FastAPI · Uvicorn · httpx · psycopg2 · Redis · PyTorch · FlagEmbedding (BGE-M3) · Transformers · PyMuPDF
+- **Attention Is All You Need** — The Transformer architecture and attention mechanisms.
+- **Build a Large Language Model (From Scratch)** — LLM concepts and implementation.
+- **HybridRAG** — Combining knowledge graphs with vector retrieval.
+- **Modular RAG** — Different components and approaches to RAG systems.
+- **RAG Research Paper** — Foundations of Retrieval-Augmented Generation.
+- **VL-JEPA** — Vision-language joint embedding research.
+- **Prompt Engineering for LLMs** — Techniques for designing effective prompts.
 
-**Frontend:** React 19 · Vite · Tailwind CSS v4 · react-markdown · remark-gfm
+Additional PDF documents can be incorporated by updating the document processing pipeline and running the indexing process.
 
-**Infrastructure:** PostgreSQL (pgvector) · Redis · Ollama
+## 🔮 Future Improvements
 
-<br/>
+- Support for additional LLM providers.
+- Better source attribution in generated responses.
+- Improved document-level retrieval and filtering.
+- Multi-user authentication and access control.
+- Cloud deployment and scalable infrastructure.
+- More advanced retrieval and response evaluation.
 
-## 📄 Knowledge Base
+## 📄 License
 
-The RAG pipeline is pre-loaded with research papers on core AI/ML topics:
+This project is intended for educational and portfolio purposes. Add an appropriate open-source license before permitting reuse or redistribution.
 
-- *Attention Is All You Need* — Transformer architecture
-- *Build a Large Language Model (From Scratch)* — LLM fundamentals
-- *HybridRAG: Integrating Knowledge Graphs and Vector Retrieval*
-- *Modular RAG* — Modular retrieval-augmented generation framework
-- *RAG Research Paper* — Retrieval-augmented generation foundations
-- *VL-JEPA Research Paper* — Vision-language joint embedding
+---
 
-> Drop your own PDFs into `backend/data/`, update the file list in `preprocessing_rag.py`, and run `python populate_db.py` to index them.
-
-<br/>
-
-## 📝 License
-
-This project is open source. Feel free to use and modify it for your own purposes.
+**ScholarLens — Making research papers easier to explore with AI.**

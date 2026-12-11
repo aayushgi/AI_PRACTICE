@@ -1,7 +1,12 @@
-__pycache__
+__pycache__/
+*.py[cod]
 .env
-.venv
-.vscode
-.idea
+.env.*
+!.env.example
+.venv/
+venv/
+node_modules/
+dist/
+.vscode/
+.idea/
 .DS_Store
-.node_modules

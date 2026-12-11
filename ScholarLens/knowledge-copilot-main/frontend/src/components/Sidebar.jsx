@@ -10,9 +10,17 @@ import {
 function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
   const [sessions, setSessions] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [isRenaming, setIsRenaming] = useState(false);
+
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+
   const [menuOpen, setMenuOpen] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [editTitle, setEditTitle] = useState('');
+
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -38,32 +46,54 @@ function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
 
   const loadSessions = async () => {
     setIsLoading(true);
+    setLoadError('');
 
     try {
       const data = await fetchChatSessions();
-      setSessions(data);
+      setSessions(Array.isArray(data) ? data : []);
+      return true;
     } catch (error) {
       console.error('Failed to load sessions:', error);
+      setLoadError(error.message || 'Could not load your chats. Please try again.');
+      return false;
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleNewChat = async () => {
+    if (isCreating) return;
+
+    setIsCreating(true);
+    setActionError('');
+
     try {
       const result = await createNewChat();
+
+      if (!result?.chat_id) {
+        throw new Error('The server did not return a valid chat ID.');
+      }
+
       await loadSessions();
       onNewChat(result.chat_id);
       onClose();
     } catch (error) {
       console.error('Failed to create new chat:', error);
+      setActionError(error.message || 'Could not create a new chat. Please try again.');
+    } finally {
+      setIsCreating(false);
     }
   };
 
   const handleDeleteChat = async (chatId) => {
     setMenuOpen(null);
 
+    if (deletingId) return;
+
     if (confirm('Delete this chat?')) {
+      setDeletingId(chatId);
+      setActionError('');
+
       try {
         await deleteChat(chatId);
         await loadSessions();
@@ -73,35 +103,58 @@ function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
         }
       } catch (error) {
         console.error('Failed to delete chat:', error);
+        setActionError(error.message || 'Could not delete this chat. Please try again.');
+      } finally {
+        setDeletingId(null);
       }
     }
   };
 
   const handleRenameStart = (chatId, currentTitle) => {
     setMenuOpen(null);
+    setActionError('');
     setEditingId(chatId);
     setEditTitle(currentTitle || '');
   };
 
   const handleRenameSubmit = async (chatId) => {
-    if (editTitle.trim()) {
-      try {
-        await renameChat(chatId, editTitle.trim());
-        await loadSessions();
-      } catch (error) {
-        console.error('Failed to rename chat:', error);
-      }
+    if (isRenaming || editingId !== chatId) return;
+
+    const trimmedTitle = editTitle.trim();
+
+    if (!trimmedTitle) {
+      setActionError('Chat title cannot be empty.');
+      setEditingId(null);
+      setEditTitle('');
+      return;
     }
 
-    setEditingId(null);
-    setEditTitle('');
+    setIsRenaming(true);
+    setActionError('');
+
+    try {
+      await renameChat(chatId, trimmedTitle);
+      await loadSessions();
+    } catch (error) {
+      console.error('Failed to rename chat:', error);
+      setActionError(error.message || 'Could not rename this chat. Please try again.');
+    } finally {
+      setIsRenaming(false);
+      setEditingId(null);
+      setEditTitle('');
+    }
   };
 
   const handleChatSelect = (chatId) => {
-    if (editingId) return;
+    if (editingId || deletingId) return;
 
     onChatSelect(chatId);
     onClose();
+  };
+
+  const handleRenameCancel = () => {
+    setEditingId(null);
+    setEditTitle('');
   };
 
   return (
@@ -130,7 +183,12 @@ function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
               aria-label="Close sidebar"
               className="p-2 hover:bg-white/10 rounded-lg transition-colors"
             >
-              <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                className="w-5 h-5 text-gray-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -145,25 +203,70 @@ function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
           <div className="p-3">
             <button
               onClick={handleNewChat}
-              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 rounded-xl text-white font-medium transition-all shadow-lg shadow-teal-500/20"
+              disabled={isCreating}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 rounded-xl text-white font-medium transition-all shadow-lg shadow-teal-500/20 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {isCreating ? (
+                <div className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+              ) : (
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              )}
+              {isCreating ? 'Creating...' : 'New Chat'}
+            </button>
+          </div>
+
+          {/* Action Error */}
+          {actionError && (
+            <div
+              role="alert"
+              className="mx-3 mb-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-300 text-xs flex items-start gap-2"
+            >
+              <svg
+                className="w-4 h-4 flex-shrink-0 mt-0.5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M12 4v16m8-8H4"
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              New Chat
-            </button>
-          </div>
+              <span className="flex-1">{actionError}</span>
+              <button
+                onClick={() => setActionError('')}
+                aria-label="Dismiss error"
+                className="text-red-300/70 hover:text-red-200"
+              >
+                ×
+              </button>
+            </div>
+          )}
 
           {/* Chat List */}
           <div className="flex-1 overflow-y-auto p-3 space-y-1">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
-                <div className="w-6 h-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-6 h-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin" />
+              </div>
+            ) : loadError ? (
+              <div className="text-center py-8 px-2">
+                <p className="text-sm text-red-300 mb-3">{loadError}</p>
+                <button
+                  onClick={loadSessions}
+                  className="px-4 py-2 rounded-lg bg-teal-600/20 border border-teal-500/30 text-teal-300 hover:bg-teal-600/30 text-sm transition-colors"
+                >
+                  Try Again
+                </button>
               </div>
             ) : sessions.length === 0 ? (
               <div className="text-center py-8 text-gray-500">
@@ -181,7 +284,12 @@ function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
                   }`}
                 >
                   <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-500/30 to-cyan-600/30 flex items-center justify-center flex-shrink-0">
-                    <svg className="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                      className="w-4 h-4 text-teal-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -199,16 +307,18 @@ function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
                       onBlur={() => handleRenameSubmit(session.chat_id)}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') {
-                          handleRenameSubmit(session.chat_id);
+                          e.preventDefault();
+                          e.currentTarget.blur();
                         }
 
                         if (e.key === 'Escape') {
-                          setEditingId(null);
-                          setEditTitle('');
+                          e.stopPropagation();
+                          handleRenameCancel();
                         }
                       }}
                       autoFocus
-                      className="flex-1 min-w-0 bg-white/10 border border-teal-500/50 rounded-lg px-2 py-1 text-sm text-white outline-none focus:border-teal-500"
+                      disabled={isRenaming}
+                      className="flex-1 min-w-0 bg-white/10 border border-teal-500/50 rounded-lg px-2 py-1 text-sm text-white outline-none focus:border-teal-500 disabled:opacity-60"
                       onClick={(e) => e.stopPropagation()}
                     />
                   ) : (
@@ -266,17 +376,22 @@ function Sidebar({ isOpen, onClose, currentChatId, onChatSelect, onNewChat }) {
                               e.stopPropagation();
                               handleDeleteChat(session.chat_id);
                             }}
-                            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+                            disabled={deletingId === session.chat_id}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
                           >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                strokeWidth={2}
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                              />
-                            </svg>
-                            Delete
+                            {deletingId === session.chat_id ? (
+                              <div className="w-4 h-4 border-2 border-red-400/40 border-t-red-400 rounded-full animate-spin" />
+                            ) : (
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  strokeWidth={2}
+                                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                />
+                              </svg>
+                            )}
+                            {deletingId === session.chat_id ? 'Deleting...' : 'Delete'}
                           </button>
                         </div>
                       )}
